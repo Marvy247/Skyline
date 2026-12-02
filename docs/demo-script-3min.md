@@ -40,7 +40,7 @@ NEXT_PUBLIC_DEMO_MODE=false
 |---|---|---|
 | Total assets | ≈ **7.87 USDC** | 72,000 USDC |
 | NAV / share | **0.9760** | 1.0000 |
-| Your shares | **5.000000** | 50,000 |
+| Your shares | **5.000000** of 8.066599 | 50,000 |
 | `pendingLiquidity` | **0** | 55,556 |
 | Claim list | empty | Claim `#1` |
 
@@ -48,6 +48,12 @@ This is not only cosmetic. **In demo mode the buttons are simulated** — they s
 success toast (and the blocked revert) but the state never changes. The
 request → blocked → settle → release arc below **only exists on the live chain**, so
 live mode is required for this recording.
+
+> **Wrong account shows the same page with 3.066599 shares.** That is the curator
+> (`0x27A2…891E5`), whose own bond position is 3.066599; the depositor
+> (`0xc96d…AB5A`) holds 5.000000 of a 8.066599 total supply. If “Your shares” reads
+> 3.06, switch MetaMask accounts before recording — the withdrawal request would
+> otherwise spend the curator's bond instead of filing a depositor claim.
 
 > If the numbers still say 72,000 USDC, `.env.local` is incomplete, misnamed, or the
 > server was started from an older build. Fix and `npm run build && npm run start`
