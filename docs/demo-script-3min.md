@@ -1,7 +1,7 @@
 # Skyline — 3-Minute Demo Video Script
 
-> **Recorded on the deployed dashboard**, against Base Sepolia:
-> `https://skyline-beta-nine.vercel.app/dashboard`
+> **Recorded on the local production build**, against Base Sepolia:
+> `http://localhost:3000/dashboard`
 >
 > Length: **3:00**. One sentence to land: **the curator cannot run.**
 > Record at 1920×1080, bookmarks bar hidden, one browser window.
@@ -9,15 +9,30 @@
 
 ---
 
-## 0. Blocking pre-flight: is the deployment actually reading the chain?
+## 0. Blocking pre-flight: start the local build in live mode
 
-`NEXT_PUBLIC_*` variables are **inlined at build time**. Adding them in Vercel does
-not change a deployment that has already been built — you must trigger a new
-production build. Until then the site keeps serving the demo-mode bundle.
+`NEXT_PUBLIC_*` variables are **inlined at build time**. Editing `.env.local` does not
+change a build that already exists — rebuild, then start the production server (not
+`next dev`: the dev overlay shows up in the recording):
 
-**Redeploy:** Vercel → Project → Deployments → newest → ⋯ → **Redeploy** →
-**uncheck “Use existing build cache”** → Redeploy. Then hard-reload the dashboard
-(⌘⇧R / Ctrl⇧R).
+```bash
+cd dashboard
+npm run build && npm run start        # http://localhost:3000/dashboard
+```
+
+`dashboard/.env.local` must contain the full deployment config with demo mode off:
+
+```
+NEXT_PUBLIC_CHAIN_ID=84532
+NEXT_PUBLIC_RPC_URL=https://sepolia.base.org
+NEXT_PUBLIC_HOOK_ADDRESS=0x2B263944982CE27D9C90429C6ccf61B0c37c0f80
+NEXT_PUBLIC_VAULT_ADDRESS=0xDF5C0a4a4aC83D34EdB73DF3CF3Ca804a49B759F
+NEXT_PUBLIC_CURRENCY0=0x036CbD53842c5426634e7929541eC2318f3dCF7e
+NEXT_PUBLIC_CURRENCY1=0x4200000000000000000000000000000000000006
+NEXT_PUBLIC_POOL_FEE=3000
+NEXT_PUBLIC_TICK_SPACING=60
+NEXT_PUBLIC_DEMO_MODE=false
+```
 
 **Five-second check — which mode am I looking at?**
 
@@ -34,10 +49,10 @@ success toast (and the blocked revert) but the state never changes. The
 request → blocked → settle → release arc below **only exists on the live chain**, so
 live mode is required for this recording.
 
-> If the numbers still say 72,000 USDC after a cache-free redeploy, the env vars are
-> missing or misnamed (`NEXT_PUBLIC_HOOK_ADDRESS`, `NEXT_PUBLIC_VAULT_ADDRESS`,
-> `NEXT_PUBLIC_CURRENCY0/1`, `NEXT_PUBLIC_POOL_FEE=3000`,
-> `NEXT_PUBLIC_TICK_SPACING=60`, `NEXT_PUBLIC_CHAIN_ID=84532`). Fix and redeploy.
+> If the numbers still say 72,000 USDC, `.env.local` is incomplete, misnamed, or the
+> server was started from an older build. Fix and `npm run build && npm run start`
+> again. Quick check without a browser: `grep -rlio 2B263944982CE27D9C90429C6ccf61B0c37c0f80 .next/static/chunks`
+> must print a chunk — if it prints nothing, the addresses were not baked in.
 
 ---
 
@@ -49,10 +64,8 @@ live mode is required for this recording.
   - **Depositor** `0xc96d811952e6f87EFd0ddEDa3b85fe30F768AB5A` — holds **5.000000**
     shares, ~0.002 ETH for gas.
   - **Curator** `0x27A2dD1823D883935c9824fbaC0a018cE8e891E5` — ~0.0256 ETH for gas.
-- MetaMask may show a **domain-reputation interstitial** because the site is on a new
-  `*.vercel.app` address. It is a false positive (the dashboard makes no signature or
-  approval requests). Dismiss it before you record; if it reappears every time, put a
-  custom domain on the project for the video.
+- Recording on `localhost` avoids the MetaMask `*.vercel.app` domain-reputation
+  interstitial entirely, so no pop-up has to be dismissed on camera.
 - Turn off MetaMask notifications and sounds, close every other tab and dapp.
 
 **State snapshot the script assumes** (verified on chain):
@@ -77,7 +90,7 @@ Either reset on a local fork (§7) or film only what is left.
 
 ## 2. The one-shot budget (read this before you click anything)
 
-This is a **live** deployment, not a fork. The state is consumable.
+This is the **live chain**, not a fork. The state is consumable.
 
 - The demo wallet holds **5.000000** shares. Each `requestWithdraw(2.5)` spends 2.5
   of them. **Two state-consuming takes, total.**
@@ -247,7 +260,7 @@ pending checks corroborated. Cut to Overview.
 > Skyline. You manage the liquidity. You share the risk. You don’t get to run first.”
 
 **End card:** *Skyline — Curator Exit Parity for Uniswap v4* + repo URL +
-`skyline-beta-nine.vercel.app`.
+`skyline-beta-nine.vercel.app` (the public link, not `localhost`).
 
 ---
 
@@ -272,6 +285,12 @@ exit. Budget ~10 s each and cut the wait.
 
 ## 6. After the take — leave a blocked state for the judges
 
+Recording locally does **not** change what judges see. Before submission, the Vercel
+project still needs one cache-free production build of the same config (`Vercel →
+Deployments → ⋯ → Redeploy → uncheck “Use existing build cache”`), otherwise
+`https://skyline-beta-nine.vercel.app` keeps serving the 72,000 USDC fixture. Check the
+deployed page after the redeploy: it must show ≈7.87 USDC.
+
 The public URL is what judges click. After a clean take it shows a settled claim and an
 approved exit, which tells the story backwards.
 
@@ -286,9 +305,11 @@ the mandate’s `claimTtl` (**86,400 s = 24 h**), so do this close to the judgin
 
 - **RPC hiccup / stale read:** reload the page. The dashboard reads
   `https://sepolia.base.org`; a public-RPC lag just needs a refresh, not a rebuild.
-- **Deployment still in demo mode** (env not baked): `?scenario=blocked` renders the
+- **Local build still in demo mode** (env not baked): `?scenario=blocked` renders the
   blocked panel with fixture numbers and needs no wallet, but the buttons are
-  simulated. It is a *panel* shot, not the arc. Fix the deployment instead.
+  simulated. It is a *panel* shot, not the arc. Fix `.env.local`, rebuild.
+- **Port 3000 already in use:** stop the old server (`lsof -ti:3000 | xargs kill`) and
+  restart, so you film the new build, not a stale one.
 - **State already spent:** record on a local fork. This preserves the live seed and
   gives unlimited retakes:
 
