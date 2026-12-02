@@ -53,7 +53,8 @@ live mode is required for this recording.
 > (`0x27A2…891E5`), whose own bond position is 3.066599; the depositor
 > (`0xc96d…AB5A`) holds 5.000000 of a 8.066599 total supply. If “Your shares” reads
 > 3.06, switch MetaMask accounts before recording — the withdrawal request would
-> otherwise spend the curator's bond instead of filing a depositor claim.
+> otherwise be filed by the curator against their own 3.066599 vault shares, not by a
+> depositor.
 
 > If the numbers still say 72,000 USDC, `.env.local` is incomplete, misnamed, or the
 > server was started from an older build. Fix and `npm run build && npm run start`
@@ -137,12 +138,44 @@ Doing both at once means one fluffed sentence burns a take you cannot get back.
 - [ ] Tabs open in order: Overview → Exit gate → Claims → Verification
 - [ ] Notifications off, 1080p, cursor visible
 
+### 3.1 Account switches — one during the film, one after
+
+MetaMask is the only thing you change mid-take, and there is exactly **one** switch in
+the film (to the curator at 1:45). It happens **before** a click, never between a click
+and its confirmation. The switch back to the depositor comes after the take (§6).
+
+| At | Account | Switch? | What you click | Verify first (Overview → “Your shares”) |
+|---|---|---|---|---|
+| 0:00 start of film | Depositor `0xc96d…AB5A` | already selected | — | **5.000000** of 8.066599 |
+| 1:15 | Depositor | **no — stay put** | Request `2.5` | still 5.000000 (it drops to 2.500000 after) |
+| 1:45 | Curator `0x27A2…891E5` | **switch here** | Attempt curator exit | **3.066599** of 8.066599 |
+| 2:10 | Curator | no | — | 3.066599 |
+| 2:30 | Curator | **no — do not switch back** | Settle claims | settlement is permissionless |
+| 2:40 | Curator | no | Request curator exit | 3.066599 |
+| 2:50 | Curator | no | — | 3.066599 |
+| after the take (§6) | Depositor | **switch back** | Request remaining `2.5` | **2.500000** |
+
+**The tell is the shares figure.** 5.000000 = depositor, 3.066599 = curator. If the
+number is wrong, you are on the wrong account — fix it before you click, because
+`requestWithdraw` from the curator account files the claim against the curator's own
+3.066599 vault shares instead of the depositor's 5, and the rest of the arc then tells
+the wrong story.
+
+**How to switch cleanly:** do it while the screen is on Overview (so the change of
+account does not interrupt the exit-gate shot), then cut the MetaMask picker out in the
+edit. Never switch while a success toast or a revert is on screen — it reads as if the
+result came from the other account.
+
+**Do not add accounts or networks mid-take.** Base Sepolia and both accounts are set up
+in §1; anything else (a new network prompt, “Add token”) belongs before recording.
+
 ---
 
 ## 4. The script
 
 ### 0:00–0:15 — Cold open (Overview)
 
+**Account:** Depositor `0xc96d…AB5A` (5.000000 shares) — selected before recording.
 **Screen:** Overview tab, **Curator Exit Parity: ENFORCED** centred.
 
 **VO:**
@@ -174,6 +207,7 @@ liquidity → curator bond → pro rata).
 
 ### 0:45–1:15 — The mechanism (Exit gate)
 
+**Account:** unchanged — Depositor (this beat shows the rule, nothing is signed).
 **Screen:** Switch to **Exit gate**. The rule is visible in the code block.
 
 **VO:**
@@ -192,6 +226,8 @@ liquidity → curator bond → pro rata).
 
 ### 1:15–1:45 — Register the claim (Claims)
 
+**Account:** **Depositor — do not switch yet.** Confirm “Your shares” still reads
+5.000000; the request must spend the depositor's shares, not the curator's.
 **Screen:** Claims tab → type `2.5` → **Request** → confirm in MetaMask (one popup,
 ~10 s on Base Sepolia).
 
@@ -212,8 +248,10 @@ liquidity → curator bond → pro rata).
 
 ### 1:45–2:10 — The demonstration (Exit gate, curator account)
 
-**Screen:** Switch MetaMask to the **curator** account (one click, keep it off-camera
-or cut it) → Exit gate → **Attempt curator exit**.
+**Account:** **the one switch** — MetaMask → Curator `0x27A2…891E5`, done here, before
+the click. Glance at Overview: “Your shares” must read 3.066599. Do the switch while
+Overview is on screen so the exit-gate shot is uninterrupted, then cut the picker.
+**Screen:** Exit gate → **Attempt curator exit**.
 
 **No popup should appear.** The call fails gas estimation, so the dashboard prints the
 decoded revert directly:
@@ -231,6 +269,7 @@ Pause two full seconds. Let the revert sit on screen. Do not talk over it.
 
 ### 2:10–2:30 — Who bears the loss (Overview)
 
+**Account:** Curator — stay.
 **Screen:** Overview; point at the exit ladder.
 
 **VO:**
@@ -246,8 +285,10 @@ Pause two full seconds. Let the revert sit on screen. Do not talk over it.
 
 ### 2:30–2:50 — Settle and release (Claims → Exit gate)
 
-**Screen:** Stay on the **curator** account — settlement is permissionless. Claims →
-**Settle claims** → confirm in MetaMask. Claim settles FIFO, `pendingLiquidity`
+**Account:** Curator, and **no switch back**: `settleClaims` is permissionless, so the
+curator settles the depositor's claim. Switching here would look like the depositor was
+needed to unlock their own money.
+**Screen:** Claims → **Settle claims** → confirm in MetaMask. Claim settles FIFO, `pendingLiquidity`
 returns to `0`, and **≈2.44 USDC** is paid to the depositor.
 
 Then Exit gate → **Attempt curator exit** again → confirm in MetaMask.
@@ -266,6 +307,7 @@ Then Exit gate → **Attempt curator exit** again → confirm in MetaMask.
 
 ### 2:50–3:00 — Close (Verification → Overview)
 
+**Account:** Curator — no switch (the approved exit belongs to them).
 **Screen:** Verification tab: pending `0`, `curatorExitBlocked` false, bond and
 pending checks corroborated. Cut to Overview.
 
@@ -281,15 +323,15 @@ pending checks corroborated. Cut to Overview.
 
 ## 5. Beat sheet (for the edit)
 
-| Time | Tab | Wallet | Action | Key on-screen value |
+| Time | Tab | Account | Action | Key on-screen value |
 |---|---|---|---|---|
-| 0:00–0:15 | Overview | depositor | Hold | CEP badge: ENFORCED |
+| 0:00–0:15 | Overview | depositor (5.000000) | Hold | CEP badge: ENFORCED |
 | 0:15–0:45 | Overview | depositor | Point at ladder | depositor → bond → pro rata |
 | 0:45–1:15 | Exit gate | depositor | Show rule code | `pendingLiquidity == 0` |
-| 1:15–1:45 | Claims | depositor | Request `2.5` + confirm | pending `112,860,603,472` |
-| 1:45–2:10 | Exit gate | **curator** | Attempt exit (free) | `CuratorExitBlocked(112860603472)` |
+| 1:15–1:45 | Claims | depositor (no switch) | Request `2.5` + confirm | pending `112,860,603,472` |
+| 1:45–2:10 | Exit gate | **switch → curator (3.066599)** | Attempt exit (free) | `CuratorExitBlocked(112860603472)` |
 | 2:10–2:30 | Overview | curator | Point at ladder | “locking is not slashing” |
-| 2:30–2:40 | Claims | curator | Settle + confirm | pending `0`; ≈2.44 USDC paid |
+| 2:30–2:40 | Claims | curator (no switch back) | Settle + confirm | pending `0`; ≈2.44 USDC paid |
 | 2:40–2:50 | Exit gate | curator | Attempt exit + confirm | exit **approved** |
 | 2:50–3:00 | Verification → Overview | curator | Cut | pending `0`; blocked `false` |
 
@@ -309,8 +351,9 @@ deployed page after the redeploy: it must show ≈7.87 USDC.
 The public URL is what judges click. After a clean take it shows a settled claim and an
 approved exit, which tells the story backwards.
 
-With the remaining **2.5** shares, request one more withdrawal from the depositor
-account. The site then sits in the **blocked** state — a live outstanding obligation and
+**Switch back to the Depositor account** (`0xc96d…AB5A`, now showing 2.500000 shares —
+the last switch of the session). With the remaining **2.5** shares, request one
+more withdrawal from that account. The site then sits in the **blocked** state — a live outstanding obligation and
 `curatorExitBlocked = true` — for anyone who opens the link. That claim expires after
 the mandate’s `claimTtl` (**86,400 s = 24 h**), so do this close to the judging window.
 
