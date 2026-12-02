@@ -66,10 +66,19 @@ live mode is required for this recording.
 
 - MetaMask on **Base Sepolia (84532)**. Add the network beforehand so no “Add
   network” prompt appears mid-take.
-- Two accounts imported:
+- Two accounts in MetaMask:
   - **Depositor** `0xc96d811952e6f87EFd0ddEDa3b85fe30F768AB5A` — holds **5.000000**
-    shares, ~0.002 ETH for gas.
-  - **Curator** `0x27A2dD1823D883935c9824fbaC0a018cE8e891E5` — ~0.0256 ETH for gas.
+    shares, ~0.002 ETH for gas. This is a throwaway wallet generated for the demo; its
+    key is `DEMO_DEPOSITOR_PRIVATE_KEY` in the gitignored `contracts/.env`. It is **not**
+    in MetaMask by default: MetaMask → account menu → **Add account or hardware
+    wallet → Import account** → paste the key → rename it “Depositor (demo)”.
+  - **Curator** `0x27A2dD1823D883935c9824fbaC0a018cE8e891E5` — the deployer account
+    already in MetaMask; ~0.0256 ETH for gas.
+
+  If you would rather not import a key, the whole arc also works from the curator
+  account alone (it holds 3.066599 vault shares), but request **1.5** shares instead of
+  2.5 and expect a smaller pending figure — and the story reads as the curator blocking
+  themselves, which is a weaker take.
 - Recording on `localhost` avoids the MetaMask `*.vercel.app` domain-reputation
   interstitial entirely, so no pop-up has to be dismissed on camera.
 - Turn off MetaMask notifications and sounds, close every other tab and dapp.
